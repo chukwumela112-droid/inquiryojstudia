@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Project Inquiry | oj_studia</title>
+<meta name="claude:search" content="Project inquiry form for oj_studia, an architecture and interior design studio. Prospective clients answer questions about themselves, their project, budget, timeline and expectations, then send the answers to the studio by email or Instagram message. Black and white minimal look, similar to a client intake or contact form.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f4f1;--fg:#0e0e0e;--mut:#6a6a66;--line:#d6d6d1;--card:#fff;--err:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0a0a;--fg:#f2f2ef;--mut:#9b9b96;--line:#2b2b29;--card:#131313;--err:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a0a0a;--fg:#f2f2ef;--mut:#9b9b96;--line:#2b2b29;--card:#131313;--err:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif}
+.wrap{max-width:680px;margin:0 auto;padding:40px 20px 72px}
+.brand{font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:var(--mut)}
+h1{font-size:clamp(30px,7vw,44px);line-height:1.1;margin:14px 0 12px;font-weight:600;letter-spacing:-.02em}
+.lead{color:var(--mut);margin:0 0 8px}
+section{margin-top:36px}
+h2{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--line);padding-bottom:8px;margin:0 0 18px;font-weight:600}
+.field{margin-bottom:20px}
+label.t{display:block;font-weight:600;margin-bottom:4px}
+.help{font-size:13px;color:var(--mut);margin:0 0 8px}
+.req::after{content:" *";color:var(--mut)}
+input[type=text],input[type=email],input[type=tel],textarea{width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:12px;font:inherit}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--fg);outline-offset:1px}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;margin-bottom:6px;background:var(--card);border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.opt input{margin-top:5px;accent-color:var(--fg)}
+.opt.other input[type=text]{margin:-4px 0 -4px 4px;padding:6px 8px;flex:1}
+.err .t{color:var(--err)}.err input[type=text],.err textarea,.err .opt{border-color:var(--err)}
+.msg{display:none;color:var(--err);font-size:13px;margin-top:4px}.err .msg{display:block}
+button,a.btn{display:inline-block;background:var(--fg);color:var(--bg);border:0;border-radius:6px;padding:14px 22px;font:600 15px inherit;font-family:inherit;cursor:pointer;text-decoration:none}
+button.alt,a.btn.alt{background:transparent;color:var(--fg);border:1px solid var(--fg)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;font:13px/1.5 ui-monospace,Menlo,monospace;max-height:320px;overflow:auto}
+.note{font-size:13px;color:var(--mut)}
+#done{display:none}
+footer{margin-top:48px;font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="brand">oj_studia</div>
+<div id="formView">
+<h1>Start a project inquiry</h1>
+<p class="lead">Tell us about your project so we can see whether we are the right fit. It takes about 5 minutes, and every inquiry is reviewed personally.</p>
+<form id="f" novalidate></form>
+<div class="actions"><button id="go" type="button">Continue</button></div>
+<p class="note">Next you will choose how to send your answers to the studio: by email or Instagram message.</p>
+</div>
+<div id="done">
+<h1>Almost done</h1>
+<p class="lead">Your inquiry is ready. Choose how you would like to send it to the studio.</p>
+<div class="actions">
+<a id="mail" class="btn" target="_blank" rel="noopener">Send by email</a>
+<button id="ig" class="alt" type="button">Send by Instagram</button>
+<button id="copy" class="alt" type="button">Copy message</button>
+</div>
+<p id="status" class="note" role="status"></p>
+<p class="note">Instagram opens a chat with the studio. Your message is copied first, so just paste it and send.</p>
+<pre id="out"></pre>
+<div class="actions"><button id="back" class="alt" type="button">Edit answers</button></div>
+</div>
+<footer>Ojum Victor Chukwumela (Architect) · oj_studia</footer>
+</div>
+<script>
+// ---- Studio contact settings: fill these in ----
+const EMAIL = "chukwumela112@gmail.com";
+const IG = "oj_studia";
+// -------------------------------------------------
+const S=[
+{t:"1. About you",f:[
+{id:"name",l:"Full name",k:"text",r:1},
+{id:"email",l:"Email address",k:"email",r:1},
+{id:"phone",l:"Phone / WhatsApp number",k:"tel",r:1},
+{id:"pref",l:"Preferred way to be contacted",k:"radio",o:["Email","WhatsApp","Phone call","Instagram"],r:1},
+{id:"who",l:"Which best describes you?",k:"radio",o:["Homeowner","Property investor / developer","Business owner","Organisation / institution"],x:1,r:1}]},
+{t:"2. Your project",f:[
+{id:"need",l:"What do you need help with?",k:"check",o:["Architectural design (new build)","Renovation / remodelling","Interior design","Space planning / layout redesign","3D visualization / renders only","Master planning / urban design","Not sure yet, I need guidance"],x:1,r:1},
+{id:"type",l:"Project type",k:"radio",o:["Residential","Commercial / retail","Hospitality (restaurant, cafe, hotel)","Office","Institutional / public","Mixed-use"],x:1,r:1},
+{id:"desc",l:"Tell us about your project",h:"What do you want to achieve? Describe the space, your vision and any problems to solve.",k:"textarea",r:1},
+{id:"loc",l:"Project location",h:"City / area, and state or country.",k:"text",r:1},
+{id:"size",l:"Approximate size",h:"Number of rooms or floors, or a rough area in m² or sq ft.",k:"text"},
+{id:"stage",l:"Current stage",k:"radio",o:["Just an idea","I own / have secured the property or land","I have existing drawings or plans","Construction is already underway","Completed building that needs renovation"],r:1},
+{id:"svc",l:"Services you expect from us",k:"check",o:["Concept design","Full architectural drawings","Approval / permit drawings","Interior design and finishes","Project management / site supervision","3D renders and walkthrough animation"],x:1}]},
+{t:"3. Budget and timeline",f:[
+{id:"budget",l:"Estimated construction / fit-out budget",k:"radio",o:["Under ₦5 million","₦5 million – ₦20 million","₦20 million – ₦50 million","₦50 million – ₦100 million","Above ₦100 million","Not sure yet"],r:1},
+{id:"funds",l:"Is the budget confirmed or secured?",k:"radio",o:["Yes, fully secured","Partly secured","Still being planned"],r:1},
+{id:"start",l:"When would you like to start?",k:"radio",o:["Immediately","Within 1 to 3 months","Within 3 to 6 months","6+ months from now","Flexible"],r:1}]},
+{t:"4. Working together",f:[
+{id:"matters",l:"What matters most to you in this project?",h:"For example: style, function, cost control, speed, sustainability, resale value.",k:"textarea"},
+{id:"links",l:"Links to inspiration (optional)",h:"Pinterest board, Instagram posts, reference images.",k:"text"},
+{id:"first",l:"Have you worked with an architect or designer before?",k:"radio",o:["Yes","No, this is my first time"]},
+{id:"heard",l:"How did you hear about oj_studia?",k:"radio",o:["Instagram","TikTok","YouTube","Referral","Google search"],x:1},
+{id:"extra",l:"Anything else we should know?",k:"textarea"}]}];
+const form=document.getElementById("f"),els={};
+function mk(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+S.forEach(sec=>{const s=mk("section");s.appendChild(mk("h2",0,sec.t));
+sec.f.forEach(f=>{const d=mk("div","field");d.appendChild(mk("label","t"+(f.r?" req":""),f.l));
+if(f.h)d.appendChild(mk("p","help",f.h));
+const o={f,d,ins:[],oth:null};els[f.id]=o;
+if(f.k==="radio"||f.k==="check"){
+const opts=f.o.concat(f.x?["Other"]:[]);
+opts.forEach(v=>{const lb=mk("label","opt"+(v==="Other"&&f.x?" other":""));
+const i=mk("input");i.type=f.k==="radio"?"radio":"checkbox";i.name=f.id;i.value=v;lb.appendChild(i);
+lb.appendChild(mk("span",0,v));
+if(v==="Other"&&f.x){const t=mk("input");t.type="text";t.placeholder="Please specify";t.disabled=true;lb.appendChild(t);o.oth=t;i.dataset.other=1}
+o.ins.push(i);d.appendChild(lb)});
+d.addEventListener("change",()=>{if(o.oth){const on=o.ins.find(i=>i.dataset.other).checked;o.oth.disabled=!on;if(on)o.oth.focus()}})
+}else{const i=mk(f.k==="textarea"?"textarea":"input");if(f.k!=="textarea")i.type=f.k;i.autocomplete=f.id==="name"?"name":f.id==="email"?"email":f.id==="phone"?"tel":"off";o.ins.push(i);d.appendChild(i)}
+d.appendChild(mk("div","msg",f.k==="email"?"Please enter a valid email address.":"This question is required."));
+s.appendChild(d)});form.appendChild(s)});
+function val(o){const f=o.f;
+if(f.k==="radio"){const c=o.ins.find(i=>i.checked);if(!c)return "";return c.dataset.other?(o.oth.value.trim()||"Other"):c.value}
+if(f.k==="check"){return o.ins.filter(i=>i.checked).map(i=>i.dataset.other?(o.oth.value.trim()||"Other"):i.value).join(", ")}
+return o.ins[0].value.trim()}
+let msg="";
+document.getElementById("go").onclick=()=>{
+let first=null;
+Object.values(els).forEach(o=>{const v=val(o);let bad=o.f.r&&!v;
+if(!bad&&o.f.k==="email"&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))bad=true;
+o.d.classList.toggle("err",!!bad);if(bad&&!first)first=o.d});
+if(first){first.scrollIntoView({behavior:"smooth",block:"center"});return}
+let L=["New project inquiry for oj_studia",""];
+S.forEach(sec=>sec.f.forEach(f=>{const v=val(els[f.id]);if(v)L.push(f.l+": "+v)}));
+msg=L.join("\n");
+document.getElementById("out").textContent=msg;
+const m=document.getElementById("mail"),nm=val(els.name);
+if(EMAIL){m.href="mailto:"+EMAIL+"?subject="+encodeURIComponent("Project inquiry from "+nm)+"&body="+encodeURIComponent(msg)}
+else{m.removeAttribute("href");m.onclick=e=>{e.preventDefault();st("Studio email is not set up yet. Please copy the message instead.")}}
+document.getElementById("formView").style.display="none";
+document.getElementById("done").style.display="block";window.scrollTo(0,0)};
+function st(t){document.getElementById("status").textContent=t}
+async function copy(){try{await navigator.clipboard.writeText(msg);return true}catch(e){try{const r=document.createRange();r.selectNodeContents(document.getElementById("out"));const s=getSelection();s.removeAllRanges();s.addRange(r);return document.execCommand("copy")}catch(e2){return false}}}
+document.getElementById("copy").onclick=async()=>st(await copy()?"Message copied.":"Could not copy automatically. Please select and copy the text below.");
+document.getElementById("ig").onclick=async()=>{
+if(!IG){st("Studio Instagram is not set up yet. Please copy the message instead.");return}
+const ok=await copy();st(ok?"Message copied. Paste it into the chat and send.":"Could not copy automatically. Select the text below and copy it, then paste it into the chat.");
+window.open("https://ig.me/m/"+encodeURIComponent(IG),"_blank","noopener")};
+document.getElementById("back").onclick=()=>{document.getElementById("done").style.display="none";document.getElementById("formView").style.display="block";st("")};
+</script>
+</body>
+</html>
